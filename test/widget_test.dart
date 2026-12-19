@@ -143,8 +143,12 @@ void main() {
     await tester.tap(find.text('SAVE CUSTOMER'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Kiran'), findsWidgets);
-    expect(find.text('Current balance'), findsOneWidget);
+    // Saving lands back on the home list, not on the details screen.
+    expect(find.text('Current balance'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Kiran'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Kiran'), findsOneWidget);
   });
 
   testWidgets('typing the size fills the amount at the shop rate',

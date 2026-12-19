@@ -18,7 +18,6 @@ import '../widgets/customer_tile.dart';
 import '../widgets/tree_mark.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/summary_card.dart';
-import 'customer_details_screen.dart';
 import 'customer_form_screen.dart';
 import 'monthly_report_screen.dart';
 import 'quick_payment_sheet.dart';
@@ -75,11 +74,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
       MaterialPageRoute<Customer>(builder: (_) => const CustomerFormScreen()),
     );
     if (!mounted || created == null) return;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CustomerDetailsScreen(customerId: created.id),
-      ),
-    );
+    // Straight back to the list with the new customer in it. The details
+    // screen is one tap away when he wants it.
+    setState(() {
+      _query = '';
+      _search.clear();
+    });
   }
 
   @override
