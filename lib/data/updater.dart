@@ -1,0 +1,147 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:open_filex/open_filex.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// One release the phone can move to.
+class UpdateInfo {
+  const UpdateInfo({
+    required this.version,
+    required this.notes,
+    required this.downloadUrl,
+    required this.sizeBytes,
+  });
+
+  final String version;
+  final String notes;
+  final String downloadUrl;
+  final int sizeBytes;
+
+  String get sizeLabel =>
+      '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+}
+
+/// Checks a public release feed and installs the APK through Android's own
+/// installer, so the shop never has to open a browser.
+class Updater {
+  Updater._();
+
+  /// Public feed: a small JSON file next to the APK, readable without a token.
+  static const String feedUrl = 'https://sutar-apk.frances09f.workers.dev/latest.json';
+  static const Duration checkEvery = Duration(hours: 4);
+  static const String _lastCheckKey = 'update_last_check';
+
+  static String? _currentVersion;
+
+  /// Tests only: answer the feed without a network call.
+  @visibleForTesting
+  static String? debugFeedBody;
+
+  /// Tests only: pretend the phone runs another version.
+  @visibleForTesting
+  static void debugSetCurrentVersion(String version) => _currentVersion = version;
+
+  static Future<String> currentVersion() async {
+    if (_currentVersion != null) return _currentVersion!;
+    final PackageInfo info = await PackageInfo.fromPlatform();
+    _currentVersion = info.version;
+    return _currentVersion!;
+  }
+
+  /// Null when the phone is already on the newest release, or the feed cannot
+  /// be reached.
+  static Future<UpdateInfo?> check({bool ignoreThrottle = false}) async {
+    if (!ignoreThrottle) {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final int last = prefs.getInt(_lastCheckKey) ?? 0;
+      final DateTime checkedAt = DateTime.fromMillisecondsSinceEpoch(last);
+      if (DateTime.now().difference(checkedAt) < checkEvery) return null;
+      await prefs.setInt(_lastCheckKey, DateTime.now().millisecondsSinceEpoch);
+    }
+    final String body;
+    if (debugFeedBody != null) {
+      body = debugFeedBody!;
+    } else {
+      final http.Response response = await http.get(
+        Uri.parse(feedUrl),
+        headers: <String, String>{'Accept': 'application/vnd.github+json'},
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) return null;
+      body = response.body;
+    }
+    final Object? decoded = jsonDecode(body);
+    if (decoded is! Map<String, Object?>) return null;
+
+    final String version = '${decoded['version'] ?? ''}'.replaceAll('v', '').trim();
+    if (version.isEmpty) return null;
+    if (compareVersions(version, await currentVersion()) <= 0) return null;
+    final String url = '${decoded['url'] ?? ''}';
+    if (url.isEmpty) return null;
+    return UpdateInfo(
+      version: version,
+      notes: '${decoded['notes'] ?? ''}'.trim(),
+      downloadUrl: url,
+      sizeBytes: (decoded['size'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// 1.2.10 is newer than 1.2.9.
+  static int compareVersions(String a, String b) {
+    final List<int> left =
+        a.split('.').map((String s) => int.tryParse(s) ?? 0).toList();
+    final List<int> right =
+        b.split('.').map((String s) => int.tryParse(s) ?? 0).toList();
+    for (int i = 0; i < 3; i++) {
+      final int l = i < left.length ? left[i] : 0;
+      final int r = i < right.length ? right[i] : 0;
+      if (l != r) return l.compareTo(r);
+    }
+    return 0;
+  }
+
+  /// Downloads the APK and reports 0..1 as it goes.
+  static Future<File> download(UpdateInfo info,
+      {void Function(double)? onProgress}) async {
+    final Directory dir = await getTemporaryDirectory();
+    final File file = File(p.join(dir.path, 'sutar-${info.version}.apk'));
+    if (await file.exists()) await file.delete();
+    final http.Client client = http.Client();
+    try {
+      final http.StreamedResponse response =
+          await client.send(http.Request('GET', Uri.parse(info.downloadUrl)));
+      if (response.statusCode != 200) {
+        throw Exception('download failed: ${response.statusCode}');
+      }
+      final int total = response.contentLength ?? info.sizeBytes;
+      int received = 0;
+      final IOSink sink = file.openWrite();
+      await for (final List<int> chunk in response.stream) {
+        sink.add(chunk);
+        received += chunk.length;
+        if (total > 0) onProgress?.call(received / total);
+      }
+      await sink.close();
+    } finally {
+      client.close();
+    }
+    if (!await file.exists() || await file.length() < 1024) {
+      throw Exception('download was empty');
+    }
+    return file;
+  }
+
+  /// Hands the APK to Android's installer. Returns true when it opened.
+  static Future<bool> install(File file) async {
+    final OpenResult result = await OpenFilex.open(file.path,
+        type: 'application/vnd.android.package-archive');
+    debugPrint('installer: ${result.type} ${result.message}');
+    return result.type == ResultType.done;
+  }
+}
