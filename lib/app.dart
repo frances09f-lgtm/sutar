@@ -50,6 +50,9 @@ class _SutarAppState extends State<SutarApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkUpdates();
       _scheduleReminders();
+      // Reminders are on out of the box, so ask for the notification
+      // permission on the first run instead of waiting for a toggle.
+      if (_settings.remindersOn) ReminderService.requestPermission();
     });
   }
 
