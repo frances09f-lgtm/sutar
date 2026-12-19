@@ -16,6 +16,10 @@ class SettingsStore extends ChangeNotifier {
   DateTime? _periodStart;
   DateTime? _periodEnd;
   double _ratePerMan = 360;
+  bool _remindersOn = true;
+  int _reminderDays = 10;
+  int _reminderHour = 10;
+  int _reminderMinute = 0;
 
   ThemeMode get mode => _mode;
   String get lang => _lang;
@@ -32,6 +36,20 @@ class SettingsStore extends ChangeNotifier {
   /// 'man' or 'kg'.
   String get weightUnit => _weightUnit;
 
+  /// Payment reminders: on, how many days after a lot they start, and the
+  /// time of day they fire.
+  bool get remindersOn => _remindersOn;
+  int get reminderDays => _reminderDays;
+  int get reminderHour => _reminderHour;
+  int get reminderMinute => _reminderMinute;
+
+  /// '10:00 AM'
+  String get reminderTimeLabel {
+    final int h = _reminderHour % 12 == 0 ? 12 : _reminderHour % 12;
+    final String mm = _reminderMinute.toString().padLeft(2, '0');
+    return '$h:$mm ${_reminderHour < 12 ? 'AM' : 'PM'}';
+  }
+
   /// The shop's default price for one मन. Typing a size fills the amount
   /// from it, and he can still type a different amount for that lot.
   double get ratePerMan => _ratePerMan;
@@ -44,6 +62,13 @@ class SettingsStore extends ChangeNotifier {
       rangeFor(_period, customStart: _periodStart, customEnd: _periodEnd);
   String get periodLabelText =>
       periodLabel(_period, customStart: _periodStart, customEnd: _periodEnd);
+
+  static int? _intFrom(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.round();
+    if (value is String) return int.tryParse(value.trim());
+    return null;
+  }
 
   Future<void> load() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -67,6 +92,19 @@ class SettingsStore extends ChangeNotifier {
         ? rate.toDouble()
         : (rate is String ? double.tryParse(rate.trim()) : null);
     if (rateValue != null && rateValue > 0) _ratePerMan = rateValue;
+    // A restored backup writes strings, so read every shape.
+    final Object? on = prefs.get('reminders_on');
+    if (on is bool) {
+      _remindersOn = on;
+    } else if (on is String) {
+      _remindersOn = on != '0' && on.toLowerCase() != 'false';
+    }
+    final int days = _intFrom(prefs.get('reminder_days')) ?? 10;
+    if (days > 0) _reminderDays = days;
+    final int hour = _intFrom(prefs.get('reminder_hour')) ?? 10;
+    if (hour >= 0 && hour < 24) _reminderHour = hour;
+    final int minute = _intFrom(prefs.get('reminder_minute')) ?? 0;
+    if (minute >= 0 && minute < 60) _reminderMinute = minute;
     final String? period = prefs.getString('period');
     for (final TotalsPeriod value in TotalsPeriod.values) {
       if (value.name == period) _period = value;
@@ -112,6 +150,30 @@ class SettingsStore extends ChangeNotifier {
     await prefs.setDouble('rate_per_man', _ratePerMan);
   }
 
+  Future<void> setRemindersOn(bool value) async {
+    _remindersOn = value;
+    notifyListeners();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('reminders_on', _remindersOn);
+  }
+
+  Future<void> setReminderDays(int value) async {
+    if (value <= 0) return;
+    _reminderDays = value;
+    notifyListeners();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('reminder_days', _reminderDays);
+  }
+
+  Future<void> setReminderTime(int hour, int minute) async {
+    _reminderHour = hour.clamp(0, 23);
+    _reminderMinute = minute.clamp(0, 59);
+    notifyListeners();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('reminder_hour', _reminderHour);
+    await prefs.setInt('reminder_minute', _reminderMinute);
+  }
+
   Future<void> setWeightUnit(String value) async {
     _weightUnit = value == 'kg' ? 'kg' : 'man';
     Formats.weightUnit = _weightUnit;
@@ -126,6 +188,10 @@ class SettingsStore extends ChangeNotifier {
         'date_style': _dateStyle,
         'weight_unit': _weightUnit,
         'rate_per_man': plainAmount(_ratePerMan),
+        'reminders_on': _remindersOn ? '1' : '0',
+        'reminder_days': '$_reminderDays',
+        'reminder_hour': '$_reminderHour',
+        'reminder_minute': '$_reminderMinute',
         'period': _period.name,
         'lang': _lang,
         'theme': isDark ? 'dark' : 'light',

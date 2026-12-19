@@ -14,6 +14,18 @@ const Map<String, String> mr = <String, String>{
   'Shop Name': 'दुकानाचे नाव',
   'Edit shop name and details': 'दुकानाचे नाव व माहिती बदला',
   'Rate per मन': 'प्रति मन दर',
+  'Payment reminders': 'पेमेंटच्या आठवणी',
+  'Daily reminders': 'रोजच्या आठवणी',
+  'One alert a day while money is pending':
+      'पैसे बाकी असताना दिवसातून एक सूचना',
+  'Remind after': 'किती दिवसांनी आठवण',
+  'Days after the lot before alerts start':
+      'माल दिल्यापासून किती दिवसांनी सूचना सुरू व्हाव्यात',
+  'Reminder time': 'आठवणीची वेळ',
+  'When the daily alert arrives': 'रोजची सूचना कधी यावी',
+  '{days} days': '{days} दिवस',
+  'On': 'चालू',
+  'Off': 'बंद',
   'per मन': 'प्रति मन',
   'Fills the amount from the size': 'मापावरून रक्कम आपोआप भरते',
   '{rate} per मन': '{rate} प्रति मन',

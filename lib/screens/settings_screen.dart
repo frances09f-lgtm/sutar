@@ -12,6 +12,7 @@ import '../data/updater.dart';
 import '../widgets/update_dialog.dart';
 import '../state/sync_scope.dart';
 import '../utils/backup.dart';
+import '../data/reminders.dart';
 import '../utils/period.dart';
 import '../widgets/common.dart';
 import '../theme/app_theme.dart';
@@ -164,6 +165,49 @@ class SettingsScreen extends StatelessWidget {
       current: settings.weightUnit,
       onPick: settings.setWeightUnit,
     );
+  }
+
+  // -------------------------------------------------------------- reminders
+
+  Future<void> _toggleReminders(BuildContext context) async {
+    final SettingsStore settings = SettingsScope.of(context);
+    final bool next = !settings.remindersOn;
+    if (next) await ReminderService.requestPermission();
+    await settings.setRemindersOn(next);
+    await ReminderService.sync(
+        store: LedgerScope.read(context), settings: settings);
+  }
+
+  Future<void> _pickReminderDays(BuildContext context) async {
+    final SettingsStore settings = SettingsScope.of(context);
+    await _pickOption(
+      context,
+      title: context.tr('Remind after'),
+      options: <String, String>{
+        for (final int days in <int>[3, 7, 10, 15, 20, 30])
+          '$days': context.tr('{days} days', <String, String>{'days': '$days'}),
+      },
+      current: '${settings.reminderDays}',
+      onPick: (String value) async {
+        await settings.setReminderDays(int.parse(value));
+        await ReminderService.sync(
+            store: LedgerScope.read(context), settings: settings);
+      },
+    );
+  }
+
+  Future<void> _pickReminderTime(BuildContext context) async {
+    final SettingsStore settings = SettingsScope.of(context);
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime:
+          TimeOfDay(hour: settings.reminderHour, minute: settings.reminderMinute),
+      helpText: context.tr('Reminder time'),
+    );
+    if (picked == null) return;
+    await settings.setReminderTime(picked.hour, picked.minute);
+    await ReminderService.sync(
+        store: LedgerScope.read(context), settings: settings);
   }
 
   // ---------------------------------------------------------------- totals
@@ -529,6 +573,37 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: context.tr('Backup and payment reminders'),
                   onTap: () =>
                       _comingSoon(context, context.tr('Notifications')),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            SectionHeader(title: context.tr('Payment reminders')),
+            const SizedBox(height: 10),
+            _SettingsGroup(
+              children: <Widget>[
+                _SettingsRow(
+                  icon: Icons.notifications_active_outlined,
+                  title: context.tr('Daily reminders'),
+                  subtitle: context.tr('One alert a day while money is pending'),
+                  value: settings.remindersOn
+                      ? context.tr('On')
+                      : context.tr('Off'),
+                  onTap: () => _toggleReminders(context),
+                ),
+                _SettingsRow(
+                  icon: Icons.timer_outlined,
+                  title: context.tr('Remind after'),
+                  subtitle: context.tr('Days after the lot before alerts start'),
+                  value: context.tr('{days} days',
+                      <String, String>{'days': '${settings.reminderDays}'}),
+                  onTap: () => _pickReminderDays(context),
+                ),
+                _SettingsRow(
+                  icon: Icons.schedule_rounded,
+                  title: context.tr('Reminder time'),
+                  subtitle: context.tr('When the daily alert arrives'),
+                  value: settings.reminderTimeLabel,
+                  onTap: () => _pickReminderTime(context),
                 ),
               ],
             ),

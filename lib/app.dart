@@ -2,7 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'dart:async';
+
+import 'data/reminders.dart';
 import 'data/sync_service.dart';
+import 'models/customer.dart';
+import 'screens/customer_details_screen.dart';
+import 'screens/quick_payment_sheet.dart';
 import 'data/updater.dart';
 import 'widgets/update_dialog.dart';
 import 'screens/root_shell.dart';
@@ -31,18 +37,56 @@ class _SutarAppState extends State<SutarApp> {
   late final LedgerStore _store = widget.store ?? LedgerStore();
   late final SettingsStore _settings = widget.settings ?? SettingsStore();
 
+  Timer? _reminderTimer;
+
   @override
   void initState() {
     super.initState();
     if (widget.settings == null) _settings.load();
     _settings.addListener(_pushSettings);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdates());
+    ReminderService.onOpenCustomer = _openCustomer;
+    _store.addListener(_scheduleReminders);
+    _settings.addListener(_scheduleReminders);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkUpdates();
+      _scheduleReminders();
+    });
   }
 
   @override
   void dispose() {
+    _store.removeListener(_scheduleReminders);
+    _settings.removeListener(_scheduleReminders);
     _settings.removeListener(_pushSettings);
+    _reminderTimer?.cancel();
     super.dispose();
+  }
+
+  /// Reminders follow the ledger: one alert a day per customer who still owes
+  /// money, cancelled the moment the payment is recorded.
+  void _scheduleReminders() {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    _reminderTimer?.cancel();
+    _reminderTimer = Timer(const Duration(seconds: 2), () {
+      ReminderService.sync(store: _store, settings: _settings);
+    });
+  }
+
+  /// A reminder tap goes straight to that customer's payment sheet.
+  Future<void> _openCustomer(String customerId) async {
+    final Customer? customer = _store.customerById(customerId);
+    final BuildContext? context = navigatorKey.currentContext;
+    if (customer == null || context == null) return;
+    final double pending = _store.balanceOf(customerId);
+    if (pending > 0.5) {
+      await QuickPaymentSheet.show(context, customer, pending);
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CustomerDetailsScreen(customerId: customerId),
+      ),
+    );
   }
 
   /// A newer build is offered on open, at most once every few hours.

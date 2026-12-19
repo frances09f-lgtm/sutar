@@ -161,6 +161,17 @@ class LedgerStore extends ChangeNotifier {
     return total;
   }
 
+  /// Date of the oldest lot this customer still owes on - what the payment
+  /// reminders count their days from.
+  DateTime? oldestPendingDateFor(String customerId) {
+    DateTime? oldest;
+    for (final LedgerTransaction t in transactionsFor(customerId)) {
+      if (!t.isPending) continue;
+      if (oldest == null || t.date.isBefore(oldest)) oldest = t.date;
+    }
+    return oldest;
+  }
+
   /// Total wood quantity in मन given to this customer, over all lots.
   double manSoldFor(String customerId) {
     double total = 0;
