@@ -58,7 +58,7 @@ const Map<String, String> mr = <String, String>{
   'Customers': 'ग्राहक',
   'Pending': 'बाकी',
   'Summary': 'सारांश',
-  'Wood shop ledger': 'लाकूड दुकानाचे खाते',
+  'Timber yard ledger': 'लाकूड डेपोचे खाते',
   'Total pending': 'एकूण बाकी',
   'TO RECEIVE': 'येणे बाकी',
   'From 1 customer': '1 ग्राहकाकडून',

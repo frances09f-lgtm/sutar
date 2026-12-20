@@ -328,7 +328,7 @@ class _Wordmark extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                context.tr(context.tr('Wood shop ledger')),
+                context.tr(context.tr('Timber yard ledger')),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.caption.copyWith(color: c.textSecondary),

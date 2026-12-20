@@ -17,7 +17,7 @@ import '../utils/period.dart';
 import '../widgets/common.dart';
 import '../theme/app_theme.dart';
 
-/// Shop-level settings. Kept deliberately short: a wood shop ledger, not an
+/// Shop-level settings. Kept deliberately short: a timber yard ledger, not an
 /// accounting package.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

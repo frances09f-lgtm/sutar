@@ -1,8 +1,8 @@
 # SUTAR (सुतार)
 
-Customer ledger for a wood shop, built as a Flutter Android app.
+Customer ledger for a timber yard, built as a Flutter Android app.
 
-The shopkeeper records what each customer bought in wood, what has been paid and
+The yard owner records what each customer bought in wood, what has been paid and
 what is still pending. Sizes are in **मन** (1 मन = 40 kg) and money in rupees.
 
 ## What the app does
