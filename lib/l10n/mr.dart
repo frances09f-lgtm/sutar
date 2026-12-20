@@ -14,6 +14,7 @@ const Map<String, String> mr = <String, String>{
   'Shop Name': 'दुकानाचे नाव',
   'Edit shop name and details': 'दुकानाचे नाव व माहिती बदला',
   'Rate per मन': 'प्रति मन दर',
+  'English or Marathi': 'इंग्रजी किंवा मराठी',
   'Payment reminders': 'पेमेंटच्या आठवणी',
   'Daily reminders': 'रोजच्या आठवणी',
   'One alert a day while money is pending':

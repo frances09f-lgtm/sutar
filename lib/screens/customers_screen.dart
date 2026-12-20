@@ -289,50 +289,6 @@ class _SyncBadge extends StatelessWidget {
 class _Wordmark extends StatelessWidget {
   const _Wordmark();
 
-  Future<void> _pickLanguage(BuildContext context) async {
-    final SettingsStore settings = SettingsScope.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (BuildContext sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(context.tr(context.tr('Language')),
-                    style: AppText.cardTitle),
-                const SizedBox(height: 12),
-                _LanguageRow(
-                  label: context.tr(context.tr('English')),
-                  selected: settings.lang == 'en',
-                  onTap: () {
-                    settings.setLang('en');
-                    Navigator.of(sheetContext).pop();
-                  },
-                ),
-                const SizedBox(height: 8),
-                _LanguageRow(
-                  label: context.tr(context.tr('Marathi')),
-                  selected: settings.lang == 'mr',
-                  onTap: () {
-                    settings.setLang('mr');
-                    Navigator.of(sheetContext).pop();
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppPalette c = context.palette;
@@ -417,65 +373,7 @@ class _Wordmark extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 6),
-        Material(
-          color: c.surfaceMuted,
-          borderRadius: BorderRadius.circular(11),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(11),
-            onTap: () => _pickLanguage(context),
-            child: Container(
-              height: 38,
-              padding: const EdgeInsets.symmetric(horizontal: 11),
-              alignment: Alignment.center,
-              child: Text(
-                settings.lang == 'mr' ? 'मराठी' : 'EN',
-                style:
-                    AppText.chip.copyWith(color: c.textPrimary, fontSize: 11.5),
-              ),
-            ),
-          ),
-        ),
       ],
-    );
-  }
-}
-
-class _LanguageRow extends StatelessWidget {
-  const _LanguageRow(
-      {required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette c = context.palette;
-    return Material(
-      color: selected ? c.blueTint : c.surfaceMuted,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: <Widget>[
-              Text(
-                label,
-                style: AppText.bodyStrong.copyWith(
-                  fontSize: 15,
-                  color: selected ? c.blue : c.textPrimary,
-                ),
-              ),
-              const Spacer(),
-              if (selected)
-                Icon(Icons.check_circle_rounded, size: 20, color: c.blue),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

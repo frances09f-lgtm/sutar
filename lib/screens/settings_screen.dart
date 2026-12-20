@@ -167,6 +167,20 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _pickLanguage(BuildContext context) async {
+    final SettingsStore settings = SettingsScope.of(context);
+    await _pickOption(
+      context,
+      title: context.tr('Language'),
+      options: <String, String>{
+        'en': context.tr('English'),
+        'mr': context.tr('Marathi'),
+      },
+      current: settings.lang,
+      onPick: settings.setLang,
+    );
+  }
+
   // -------------------------------------------------------------- reminders
 
   Future<void> _toggleReminders(BuildContext context) async {
@@ -543,6 +557,15 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 10),
             _SettingsGroup(
               children: <Widget>[
+                _SettingsRow(
+                  icon: Icons.translate_rounded,
+                  title: context.tr('Language'),
+                  subtitle: context.tr('English or Marathi'),
+                  value: settings.lang == 'mr'
+                      ? context.tr('Marathi')
+                      : context.tr('English'),
+                  onTap: () => _pickLanguage(context),
+                ),
                 _SettingsRow(
                   icon: Icons.calendar_month_outlined,
                   title: context.tr('Date Format'),
