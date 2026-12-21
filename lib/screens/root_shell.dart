@@ -8,6 +8,7 @@ import 'customers_screen.dart';
 import 'pending_screen.dart';
 import 'summary_screen.dart';
 import '../state/settings_scope.dart';
+import '../widgets/press_scale.dart';
 
 class RootShell extends StatefulWidget {
   const RootShell({super.key});
@@ -137,7 +138,8 @@ class _NavItem extends StatelessWidget {
     final AppPalette c = context.palette;
     final Color color = active ? c.blue : c.textTertiary;
     return Expanded(
-      child: InkWell(
+      child: PressScale(
+          child: InkWell(
         onTap: onTap,
         splashColor: Colors.transparent,
         highlightColor: Colors.transparent,
@@ -164,7 +166,7 @@ class _NavItem extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }
