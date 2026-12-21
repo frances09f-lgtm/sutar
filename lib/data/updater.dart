@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -43,6 +44,11 @@ class Updater {
   );
   static const Duration checkEvery = Duration(hours: 4);
   static const String _lastCheckKey = 'update_last_check';
+
+  /// Android install handoff: the app's own FileProvider, so the installer
+  /// always gets a readable content:// URI, and a blocked install comes back
+  /// as an error instead of silence.
+  static const MethodChannel _installChannel = MethodChannel('sutar/update');
 
   static String? _currentVersion;
 
@@ -137,17 +143,63 @@ class Updater {
     } finally {
       client.close();
     }
-    if (!await file.exists() || await file.length() < 1024) {
+    if (!await file.exists()) {
       throw Exception('download was empty');
+    }
+    final int length = await file.length();
+    if (length < 1024) {
+      throw Exception('download was empty');
+    }
+    // A half-finished download is the most common way Android refuses a file
+    // ("app not installed"), so the size has to match the feed exactly.
+    if (info.sizeBytes > 0 && length != info.sizeBytes) {
+      await file.delete();
+      throw Exception(
+          'download was incomplete ($length of ${info.sizeBytes} bytes)');
     }
     return file;
   }
 
+  /// True when Android will let this app install an APK. Before Android 8
+  /// there is no such switch; from 8 on the user has to allow
+  /// "Install unknown apps" for SUTAR once, and only the user can do it.
+  static Future<bool> canInstall() async {
+    try {
+      final bool? allowed =
+          await _installChannel.invokeMethod<bool>('canInstall');
+      return allowed ?? false;
+    } on MissingPluginException {
+      return true;
+    } catch (error) {
+      debugPrint('canInstall: $error');
+      return false;
+    }
+  }
+
+  /// Android's own "Install unknown apps" screen for this app.
+  static Future<void> openInstallSettings() async {
+    try {
+      await _installChannel.invokeMethod<void>('openInstallSettings');
+    } catch (error) {
+      debugPrint('openInstallSettings: $error');
+    }
+  }
+
   /// Hands the APK to Android's installer. Returns true when it opened.
   static Future<bool> install(File file) async {
-    final OpenResult result = await OpenFilex.open(file.path,
-        type: 'application/vnd.android.package-archive');
-    debugPrint('installer: ${result.type} ${result.message}');
-    return result.type == ResultType.done;
+    if (!await canInstall()) return false;
+    try {
+      await _installChannel.invokeMethod<void>(
+          'installApk', <String, String>{'path': file.path});
+      return true;
+    } on PlatformException catch (error) {
+      debugPrint('installer: ${error.code} ${error.message}');
+      return false;
+    } on MissingPluginException {
+      final OpenResult result = await OpenFilex.open(file.path,
+          type: 'application/vnd.android.package-archive');
+      debugPrint('installer: ${result.type} ${result.message}');
+      return result.type == ResultType.done;
+    }
   }
 }
