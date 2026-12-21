@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'press_scale.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader(
@@ -167,7 +168,8 @@ class AppBackButton extends StatelessWidget {
     return Material(
       color: c.surfaceMuted,
       borderRadius: BorderRadius.circular(12),
-      child: InkWell(
+      child: PressScale(
+          child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => Navigator.of(context).maybePop(),
         child: SizedBox(
@@ -175,7 +177,7 @@ class AppBackButton extends StatelessWidget {
           height: 40,
           child: Icon(Icons.arrow_back_rounded, size: 20, color: c.textPrimary),
         ),
-      ),
+      )),
     );
   }
 }
