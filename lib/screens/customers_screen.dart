@@ -288,13 +288,8 @@ class _Wordmark extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(15),
           ),
-          child: Center(
-            child: LogMark(
-              size: 27,
-              color: Colors.white,
-              backgroundColors: <Color>[c.blue, c.blueDark],
-              backgroundSize: 46,
-            ),
+          child: const Center(
+            child: LogMark(size: 27),
           ),
         ),
         const SizedBox(width: 12),

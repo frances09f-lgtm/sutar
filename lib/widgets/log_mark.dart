@@ -2,40 +2,40 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// The SUTAR mark: the pile of log ends from the app icon, drawn in code.
+/// The SUTAR mark: the sawn log end from the app icon, drawn in code.
 ///
-/// The header used to carry a single tree while the launcher icon was a pile of
-/// logs, so the two never matched. This draws the icon's own pile, in the same
-/// geometry, so the header mark and the app icon are the same mark.
+/// The launcher icon is a single cut log end seen face on: a dark bark rim, a
+/// pale disc of end grain with a warm hairline just inside the rim, growth
+/// rings, and a brass centre. This draws the same mark from the same geometry
+/// and the same colours, so the header and the icon never drift apart.
 ///
-/// The logs are painted in [color] and separated by rings painted in the
-/// gradient of the tile behind them ([backgroundColors] over
-/// [backgroundSize]), so the gaps read as that tile showing through. Without
-/// them, three overlapping discs merge into one blob at 27 px.
+/// At 27 px the icon's five fine rings blur into a smudge, so this uses the
+/// icon's simplified small variant: two thicker rings and a slightly larger
+/// brass centre, which is what the mdpi and hdpi launcher icons use.
 class LogMark extends StatelessWidget {
   const LogMark({
     super.key,
     this.size = 24,
-    this.color = Colors.white,
-    required this.backgroundColors,
-    required this.backgroundSize,
-    this.gap = 0.30,
+    this.bark = const Color(0xFF4A2C1A),
+    this.endGrain = const Color(0xFFF7EFE0),
+    this.ring = const Color(0xFF966C48),
+    this.pith = const Color(0xFFC08A38),
   });
 
   /// Side of the square the mark is drawn in.
   final double size;
 
-  /// Colour the logs are painted in.
-  final Color color;
+  /// The dark bark rim.
+  final Color bark;
 
-  /// The gradient of the tile behind the mark, top-left to bottom-right.
-  final List<Color> backgroundColors;
+  /// The pale sawn face inside the rim.
+  final Color endGrain;
 
-  /// Side of that tile, so the separators line up with its gradient exactly.
-  final double backgroundSize;
+  /// The growth rings.
+  final Color ring;
 
-  /// Gap between two logs, as a fraction of a log's radius.
-  final double gap;
+  /// The brass centre.
+  final Color pith;
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +43,8 @@ class LogMark extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _LogPainter(
-          color: color,
-          backgroundColors: backgroundColors,
-          backgroundSize: backgroundSize,
-          gap: gap,
-        ),
+        painter:
+            _LogPainter(bark: bark, endGrain: endGrain, ring: ring, pith: pith),
       ),
     );
   }
@@ -56,68 +52,67 @@ class LogMark extends StatelessWidget {
 
 class _LogPainter extends CustomPainter {
   _LogPainter({
-    required this.color,
-    required this.backgroundColors,
-    required this.backgroundSize,
-    required this.gap,
+    required this.bark,
+    required this.endGrain,
+    required this.ring,
+    required this.pith,
   });
 
-  final Color color;
-  final List<Color> backgroundColors;
-  final double backgroundSize;
-  final double gap;
+  final Color bark;
+  final Color endGrain;
+  final Color ring;
+  final Color pith;
 
-  /// The pile in the app icon's 1024 design space: centre x, centre y, radius.
-  /// Same numbers as the icon, so the two marks stay the same shape.
-  static const List<List<double>> _logs = <List<double>>[
-    <double>[358, 618, 196],
-    <double>[666, 618, 196],
-    <double>[512, 384, 188],
+  /// Growth rings as a fraction of the sawn face's radius, and their width as
+  /// a fraction of that radius. The icon's simplified small variant.
+  static const List<List<double>> _rings = <List<double>>[
+    <double>[0.62, 0.105],
+    <double>[0.34, 0.100],
   ];
 
-  /// The pile's bounding box in that same space, used to centre and fit it.
-  static const double _left = 162;
-  static const double _top = 196;
-  static const double _right = 862;
-  static const double _bottom = 814;
+  /// The brass centre, as a fraction of the sawn face's radius.
+  static const double _pith = 0.145;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double k = size.width * 0.96 / (_right - _left);
-    final double midX = (_left + _right) / 2;
-    final double midY = (_top + _bottom) / 2;
+    // The icon's design space: outer radius 0.985 of the art square, bark rim
+    // 0.157 of that, leaving the sawn face inside.
+    final double r = size.width / 2 * 0.985;
+    final double rim = r * 0.157;
+    final double inner = r - rim;
+    final Offset centre = Offset(size.width / 2, size.height / 2);
 
-    // The tile's gradient, mapped into this painter's coordinates.
-    final double inset = (backgroundSize - size.width) / 2;
-    final Rect background =
-        Rect.fromLTWH(-inset, -inset, backgroundSize, backgroundSize);
-    final Paint separator = Paint()
-      ..style = PaintingStyle.stroke
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: backgroundColors,
-      ).createShader(background);
-    final Paint log = Paint()..color = color;
+    // Bark rim.
+    canvas.drawCircle(centre, r, Paint()..color = bark);
+    // Sawn face.
+    canvas.drawCircle(centre, inner, Paint()..color = endGrain);
+    // Warm hairline just inside the rim, where the bark meets the wood.
+    canvas.drawCircle(
+      centre,
+      inner - r * 0.012,
+      Paint()
+        ..color = ring
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.6, r * 0.018),
+    );
 
-    for (final List<double> spec in _logs) {
-      final Offset centre = Offset(
-        (spec[0] - midX) * k + size.width / 2,
-        (spec[1] - midY) * k + size.height / 2,
-      );
-      final double radius = spec[2] * k;
-      canvas.drawCircle(centre, radius, log);
-      // Half of this stroke falls outside the disc, where it matches the tile
-      // and disappears; the half inside the next log drawn is the gap.
-      separator.strokeWidth = math.max(1.0, radius * gap);
-      canvas.drawCircle(centre, radius, separator);
+    // Growth rings.
+    for (final List<double> spec in _rings) {
+      final Paint paint = Paint()
+        ..color = ring
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.7, inner * spec[1]);
+      canvas.drawCircle(centre, inner * spec[0], paint);
     }
+
+    // Brass centre.
+    canvas.drawCircle(centre, inner * _pith, Paint()..color = pith);
   }
 
   @override
   bool shouldRepaint(covariant _LogPainter old) =>
-      old.color != color ||
-      old.gap != gap ||
-      old.backgroundSize != backgroundSize ||
-      old.backgroundColors != backgroundColors;
+      old.bark != bark ||
+      old.endGrain != endGrain ||
+      old.ring != ring ||
+      old.pith != pith;
 }
