@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'press_scale.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -29,7 +30,8 @@ class PrimaryButton extends StatelessWidget {
       child: Material(
         color: enabled ? base : base.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(16),
-        child: InkWell(
+        child: PressScale(
+            child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: onPressed,
           child: Padding(
@@ -46,7 +48,7 @@ class PrimaryButton extends StatelessWidget {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }
@@ -75,7 +77,8 @@ class GhostButton extends StatelessWidget {
       child: Material(
         color: c.surfaceMuted,
         borderRadius: BorderRadius.circular(16),
-        child: InkWell(
+        child: PressScale(
+            child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: onPressed,
           child: Row(
@@ -91,7 +94,7 @@ class GhostButton extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }
