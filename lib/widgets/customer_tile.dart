@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import 'status_chip.dart';
 import '../state/settings_scope.dart';
+import 'press_scale.dart';
 
 class CustomerTile extends StatelessWidget {
   const CustomerTile({
@@ -22,6 +23,7 @@ class CustomerTile extends StatelessWidget {
 
   final Customer customer;
   final double balance;
+
   /// Total money already received from this customer. A settled row shows
   /// this, not the zero balance.
   final double received;
@@ -35,12 +37,12 @@ class CustomerTile extends StatelessWidget {
     final AppPalette c = context.palette;
     // No entries yet is its own state: a new customer is not "Paid".
     final bool hasEntries = lastTransaction != null;
-    final BalanceStatus status = statusForBalance(balance, hasEntries: hasEntries);
+    final BalanceStatus status =
+        statusForBalance(balance, hasEntries: hasEntries);
     final Color amountColor = status.colorOf(c);
     // Pending customers show what they still owe; settled customers show what
     // they paid, so a cleared row never reads as Rs 0.
-    final double amount =
-        status == BalanceStatus.paid ? received : balance;
+    final double amount = status == BalanceStatus.paid ? received : balance;
 
     final LedgerTransaction? last = lastTransaction;
     String subtitle;
@@ -58,7 +60,8 @@ class CustomerTile extends StatelessWidget {
       child: Material(
         color: c.surface,
         borderRadius: BorderRadius.circular(18),
-        child: InkWell(
+        child: PressScale(
+            child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(18),
           child: Container(
@@ -132,7 +135,7 @@ class CustomerTile extends StatelessWidget {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }
