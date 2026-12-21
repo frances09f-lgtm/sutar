@@ -9,10 +9,10 @@ const Map<String, String> mr = <String, String>{
   'All time': 'सुरुवातीपासून',
   'Custom': 'ठराविक कालावधी',
   'Settings': 'सेटिंग्ज',
-  'Manage your shop and app preferences': 'दुकान आणि ॲपच्या सेटिंग्ज सांभाळा',
-  'Shop Details': 'दुकानाची माहिती',
-  'Shop Name': 'दुकानाचे नाव',
-  'Edit shop name and details': 'दुकानाचे नाव व माहिती बदला',
+  'Manage your timber yard and app preferences': 'डेपो आणि ॲपच्या सेटिंग्ज सांभाळा',
+  'Timber Yard Details': 'डेपोची माहिती',
+  'Timber Yard Name': 'डेपोचे नाव',
+  'Edit timber yard name and details': 'डेपोचे नाव व माहिती बदला',
   'Rate per मन': 'प्रति मन दर',
   'English or Marathi': 'इंग्रजी किंवा मराठी',
   'Payment reminders': 'पेमेंटच्या आठवणी',
@@ -34,8 +34,8 @@ const Map<String, String> mr = <String, String>{
   'Cloud Sync': 'क्लाउड सिंक',
   'Sync your records online': 'तुमच्या नोंदी ऑनलाइन सिंक करा',
   'Backup & Restore': 'बॅकअप आणि रिस्टोअर',
-  'Export or restore shop records':
-      'दुकानाच्या नोंदी एक्सपोर्ट किंवा रिस्टोअर करा',
+  'Export or restore timber yard records':
+      'डेपोच्या नोंदी एक्सपोर्ट किंवा रिस्टोअर करा',
   'Export Reports': 'रिपोर्ट एक्सपोर्ट',
   'Download customer and payment records':
       'ग्राहक व पेमेंटच्या नोंदी डाउनलोड करा',
@@ -47,7 +47,7 @@ const Map<String, String> mr = <String, String>{
   'About': 'ॲपविषयी',
   'About SUTAR': 'SUTAR विषयी',
   'App version and information': 'ॲपची आवृत्ती व माहिती',
-  'Shop details': 'दुकानाची माहिती',
+  'Timber yard details': 'डेपोची माहिती',
   'Cloud sync': 'क्लाउड सिंक',
   'Backup and restore': 'बॅकअप आणि रिस्टोअर',
   'Export reports': 'रिपोर्ट एक्सपोर्ट',
@@ -84,7 +84,7 @@ const Map<String, String> mr = <String, String>{
       'सर्व ग्राहकांचे हिशोब झाले. नवीन बाकी इथे दिसेल.',
   'No pending customer matches this search.':
       'या शोधाशी जुळणारा बाकी ग्राहक नाही.',
-  'Your shop at a glance': 'तुमचे दुकान एका नजरेत',
+  'Your timber yard at a glance': 'तुमचा डेपो एका नजरेत',
   'To receive': 'येणे',
   'Wood value': 'लाकडाची किंमत',
   'All lots given': 'दिलेले सर्व लॉट',

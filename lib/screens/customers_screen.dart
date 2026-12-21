@@ -15,7 +15,7 @@ import '../state/settings_store.dart';
 import '../state/sync_scope.dart';
 import '../data/sync_service.dart';
 import '../widgets/customer_tile.dart';
-import '../widgets/tree_mark.dart';
+import '../widgets/log_mark.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/summary_card.dart';
 import 'customer_form_screen.dart';
@@ -104,7 +104,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               icon: Icons.storefront_outlined,
               title: context.tr('No customers yet'),
               message: context.tr(
-                  'Add your first customer and your shop ledger starts here.'),
+                  'Add your first customer and your timber yard ledger starts here.'),
             ),
             const SizedBox(height: 20),
             PrimaryButton(
@@ -306,12 +306,13 @@ class _Wordmark extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(15),
           ),
-          child: const Center(
-            child: TreeMark(
-                size: 27,
-                color: Colors.white,
-                style: TreeStyle.canopy,
-                strokeWidth: 2.0),
+          child: Center(
+            child: LogMark(
+              size: 27,
+              color: Colors.white,
+              backgroundColors: <Color>[c.blue, c.blueDark],
+              backgroundSize: 46,
+            ),
           ),
         ),
         const SizedBox(width: 12),

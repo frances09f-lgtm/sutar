@@ -29,7 +29,7 @@ class SummaryScreen extends StatelessWidget {
           children: <Widget>[
             ScreenIntro(
               title: context.tr('Summary'),
-              subtitle: context.tr('Your shop at a glance'),
+              subtitle: context.tr('Your timber yard at a glance'),
             ),
             const SizedBox(height: 28),
             EmptyState(
@@ -50,7 +50,7 @@ class SummaryScreen extends StatelessWidget {
         children: <Widget>[
           ScreenIntro(
             title: context.tr('Summary'),
-            subtitle: context.tr('Your shop at a glance'),
+            subtitle: context.tr('Your timber yard at a glance'),
           ),
           const SizedBox(height: 18),
           Row(

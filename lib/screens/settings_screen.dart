@@ -32,12 +32,12 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
         backgroundColor: dialogContext.palette.surface,
-        title: Text(context.tr('Shop name')),
+        title: Text(context.tr('Timber Yard Name')),
         content: TextField(
           controller: controller,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(hintText: context.tr('Shop name')),
+          decoration: InputDecoration(hintText: context.tr('Timber Yard Name')),
         ),
         actions: <Widget>[
           TextButton(
@@ -498,20 +498,20 @@ class SettingsScreen extends StatelessWidget {
                   child: ScreenIntro(
                     title: context.tr('Settings'),
                     subtitle:
-                        context.tr('Manage your shop and app preferences'),
+                        context.tr('Manage your timber yard and app preferences'),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 22),
-            SectionHeader(title: context.tr('Shop Details')),
+            SectionHeader(title: context.tr('Timber Yard Details')),
             const SizedBox(height: 10),
             _SettingsGroup(
               children: <Widget>[
                 _SettingsRow(
                   icon: Icons.storefront_outlined,
-                  title: context.tr('Shop Name'),
-                  subtitle: context.tr('Edit shop name and details'),
+                  title: context.tr('Timber Yard Name'),
+                  subtitle: context.tr('Edit timber yard name and details'),
                   value: settings.shopName,
                   onTap: () => _editShopName(context),
                 ),
@@ -541,7 +541,7 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsRow(
                   icon: Icons.settings_backup_restore_rounded,
                   title: context.tr('Backup & Restore'),
-                  subtitle: context.tr('Export or restore shop records'),
+                  subtitle: context.tr('Export or restore timber yard records'),
                   onTap: () => _backupSheet(context),
                 ),
                 _SettingsRow(
