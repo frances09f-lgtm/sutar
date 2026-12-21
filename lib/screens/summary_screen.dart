@@ -10,6 +10,7 @@ import '../widgets/customer_tile.dart';
 import '../widgets/summary_card.dart';
 import 'monthly_report_screen.dart';
 import '../state/settings_scope.dart';
+import '../widgets/press_scale.dart';
 
 class SummaryScreen extends StatelessWidget {
   const SummaryScreen({super.key, required this.onOpenCustomer});
@@ -166,7 +167,8 @@ class _ReportLink extends StatelessWidget {
     return Material(
       color: c.surface,
       borderRadius: BorderRadius.circular(16),
-      child: InkWell(
+      child: PressScale(
+          child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const MonthlyReportScreen()),
@@ -213,7 +215,7 @@ class _ReportLink extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }
