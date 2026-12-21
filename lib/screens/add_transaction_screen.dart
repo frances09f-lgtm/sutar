@@ -83,7 +83,23 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       lastDate: DateTime(now.year + 1, now.month, now.day),
       helpText: context.tr('Transaction date'),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) {
+      // Keep the time already chosen, so a new date never resets it.
+      setState(() => _date = DateTime(
+          picked.year, picked.month, picked.day, _date.hour, _date.minute));
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_date),
+      helpText: context.tr('Transaction time'),
+    );
+    if (picked != null) {
+      setState(() => _date = DateTime(
+          _date.year, _date.month, _date.day, picked.hour, picked.minute));
+    }
   }
 
   Future<void> _save(Customer customer, double currentBalance) async {
@@ -168,7 +184,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         Expanded(
                           child: _TypeOption(
                             label: context.tr('PAID'),
-                            caption: context.tr('Money received'),
                             icon: Icons.check_circle_outline_rounded,
                             color: c.green,
                             tint: c.greenTint,
@@ -180,7 +195,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         Expanded(
                           child: _TypeOption(
                             label: context.tr('PENDING'),
-                            caption: context.tr('Wood lot given'),
                             icon: Icons.inventory_2_outlined,
                             color: c.red,
                             tint: c.redTint,
@@ -191,7 +205,17 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       ],
                     ),
                     const SizedBox(height: 24),
-                    _DateField(date: _date, onTap: _pickDate),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _DateField(date: _date, onTap: _pickDate),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _TimeField(time: _date, onTap: _pickTime),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 18),
                     if (isPending) ...<Widget>[
                       AppField(
@@ -252,8 +276,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           context.tr('{rate} per मन', <String, String>{
                             'rate': inr(SettingsScope.of(context).ratePerMan),
                           }),
-                          style: AppText.caption
-                              .copyWith(color: c.textSecondary),
+                          style:
+                              AppText.caption.copyWith(color: c.textSecondary),
                         ),
                       ],
                       const SizedBox(height: 14),
@@ -360,7 +384,6 @@ final TextInputFormatter _decimalFormatter =
 class _TypeOption extends StatelessWidget {
   const _TypeOption({
     required this.label,
-    required this.caption,
     required this.icon,
     required this.color,
     required this.tint,
@@ -369,7 +392,6 @@ class _TypeOption extends StatelessWidget {
   });
 
   final String label;
-  final String caption;
   final IconData icon;
   final Color color;
   final Color tint;
@@ -424,15 +446,6 @@ class _TypeOption extends StatelessWidget {
                   fontSize: 15,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                caption,
-                style: AppText.caption.copyWith(
-                  color:
-                      selected ? color.withValues(alpha: 0.75) : c.textTertiary,
-                  fontSize: 11.5,
-                ),
-              ),
             ],
           ),
         ),
@@ -481,6 +494,61 @@ class _DateField extends StatelessWidget {
                   const SizedBox(width: 10),
                   Text(
                     formatDate(date),
+                    style: AppText.bodyStrong.copyWith(fontSize: 15),
+                  ),
+                  const Spacer(),
+                  Icon(Icons.keyboard_arrow_down_rounded,
+                      color: c.textTertiary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TimeField extends StatelessWidget {
+  const _TimeField({required this.time, required this.onTap});
+
+  final DateTime time;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette c = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          context.tr('Time'),
+          style: AppText.caption.copyWith(
+            color: c.textPrimary,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Material(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: c.border, width: 1.2),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.schedule_rounded,
+                      size: 17, color: c.textSecondary),
+                  const SizedBox(width: 10),
+                  Text(
+                    formatTime(time),
                     style: AppText.bodyStrong.copyWith(fontSize: 15),
                   ),
                   const Spacer(),

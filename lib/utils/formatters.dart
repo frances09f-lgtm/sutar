@@ -84,6 +84,14 @@ String formatShortDate(DateTime date) {
   return '$day/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }
 
+/// Shop time on a 12-hour clock: 09:05 -> "9:05 AM".
+String formatTime(DateTime date) {
+  final DateTime d = date.toLocal();
+  final int hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  final String minute = d.minute.toString().padLeft(2, '0');
+  return '$hour:$minute ${d.hour < 12 ? 'AM' : 'PM'}';
+}
+
 String formatMonthYear(DateTime date) {
   return '${_monthNames[date.month - 1]} ${date.year}';
 }

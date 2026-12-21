@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../models/customer.dart';
 import '../theme/app_theme.dart';
 import 'customer_details_screen.dart';
+import 'customer_form_screen.dart';
 import 'customers_screen.dart';
 import 'pending_screen.dart';
 import 'summary_screen.dart';
@@ -25,6 +27,15 @@ class _RootShellState extends State<RootShell> {
     );
   }
 
+  /// The Add customer tab opens the form straight away; a saved customer
+  /// lands in the list, so the shell goes back to it.
+  Future<void> _addCustomer() async {
+    final Customer? created = await Navigator.of(context).push<Customer>(
+      MaterialPageRoute<Customer>(builder: (_) => const CustomerFormScreen()),
+    );
+    if (created != null && mounted) setState(() => _index = 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette c = context.palette;
@@ -40,16 +51,21 @@ class _RootShellState extends State<RootShell> {
       bottomNavigationBar: _BottomNav(
         index: _index,
         onChanged: (int i) => setState(() => _index = i),
+        onAddCustomer: _addCustomer,
       ),
     );
   }
 }
 
 class _BottomNav extends StatelessWidget {
-  const _BottomNav({required this.index, required this.onChanged});
+  const _BottomNav(
+      {required this.index,
+      required this.onChanged,
+      required this.onAddCustomer});
 
   final int index;
   final ValueChanged<int> onChanged;
+  final VoidCallback onAddCustomer;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +101,13 @@ class _BottomNav extends StatelessWidget {
                 label: context.tr('Summary'),
                 active: index == 2,
                 onTap: () => onChanged(2),
+              ),
+              _NavItem(
+                icon: Icons.person_add_alt_1_outlined,
+                activeIcon: Icons.person_add_alt_1_rounded,
+                label: context.tr('Add customer'),
+                active: false,
+                onTap: onAddCustomer,
               ),
             ],
           ),

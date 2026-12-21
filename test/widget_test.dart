@@ -31,8 +31,15 @@ void main() {
     await tester.pumpWidget(const SutarApp());
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Suresh'), 200,
+    // Suresh owes nothing, so he sits past the four rows the home list keeps.
+    // The customers header opens the full list.
+    await tester.scrollUntilVisible(find.text('All customers'), 200,
         scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('All customers'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Suresh'), 200,
+        scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     expect(find.text('Suresh'), findsOneWidget);
     // Suresh paid 15,000 and owes nothing: the row shows the money received.
@@ -145,10 +152,48 @@ void main() {
 
     // Saving lands back on the home list, not on the details screen.
     expect(find.text('Current balance'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Kiran'), 200,
+    // Kiran has no entries yet, so he sits past the four rows home keeps.
+    await tester.scrollUntilVisible(find.text('All customers'), 200,
         scrollable: find.byType(Scrollable).first);
+    // Clear of the bottom bar, which the header reaches on a short screen.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All customers'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Kiran'), 200,
+        scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     expect(find.text('Kiran'), findsOneWidget);
+  });
+
+  testWidgets('home keeps four customers and the chevron opens the full list',
+      (WidgetTester tester) async {
+    usePhoneSize(tester, height: 1000);
+    await tester.pumpWidget(const SutarApp());
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('All customers'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+
+    // Six customers in the sample ledger, pending first: home keeps four.
+    expect(find.text('Rahul'), findsOneWidget);
+    expect(find.text('Vikram'), findsOneWidget);
+    expect(find.text('Mahesh'), findsOneWidget);
+    expect(find.text('Ganesh'), findsOneWidget);
+    expect(find.text('Amit'), findsNothing);
+    expect(find.text('Suresh'), findsNothing);
+
+    await tester.tap(find.text('All customers'));
+    await tester.pumpAndSettle();
+
+    // The full list has all six, and a search box to find them faster.
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    await tester.scrollUntilVisible(find.text('Suresh'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Amit'), findsOneWidget);
+    expect(find.text('Suresh'), findsOneWidget);
   });
 
   testWidgets('typing the size fills the amount at the shop rate',

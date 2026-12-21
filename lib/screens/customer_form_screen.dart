@@ -53,6 +53,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     );
     if (picked != null) setState(() => _date = picked);
   }
+
   late final TextEditingController _name =
       TextEditingController(text: widget.customer?.name ?? '');
   late final TextEditingController _phone =
@@ -173,6 +174,20 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
                         LengthLimitingTextInputFormatter(12),
                       ],
+                      validator: (String? value) {
+                        final String digits = (value ?? '').replaceAll(' ', '');
+                        // The number is optional, but a typed one must be a
+                        // real mobile number so calls and reminders work.
+                        if (digits.isEmpty) return null;
+                        if (digits.length != 10) {
+                          return context.tr('Enter a 10 digit mobile number');
+                        }
+                        if (!RegExp(r'^[6-9]').hasMatch(digits)) {
+                          return context
+                              .tr('Mobile number must start with 6, 7, 8 or 9');
+                        }
+                        return null;
+                      },
                     ),
                     if (!widget.isEditing) ...<Widget>[
                       const SizedBox(height: 26),
@@ -180,7 +195,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                         title: context.tr('First entry'),
                         trailing: Text(
                           context.tr('Optional'),
-                          style: AppText.caption.copyWith(color: c.textTertiary),
+                          style:
+                              AppText.caption.copyWith(color: c.textTertiary),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -193,7 +209,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                               color: c.red,
                               tint: c.redTint,
                               selected: _firstType == TxType.pending,
-                              onTap: () => setState(() => _firstType = TxType.pending),
+                              onTap: () =>
+                                  setState(() => _firstType = TxType.pending),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -204,7 +221,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                               color: c.green,
                               tint: c.greenTint,
                               selected: _firstType == TxType.paid,
-                              onTap: () => setState(() => _firstType = TxType.paid),
+                              onTap: () =>
+                                  setState(() => _firstType = TxType.paid),
                             ),
                           ),
                         ],
@@ -217,20 +235,24 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                           borderRadius: BorderRadius.circular(14),
                           onTap: _pickDate,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 14),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(color: c.border, width: 1.2),
                             ),
                             child: Row(
                               children: <Widget>[
-                                Icon(Icons.calendar_today_rounded, size: 17, color: c.textSecondary),
+                                Icon(Icons.calendar_today_rounded,
+                                    size: 17, color: c.textSecondary),
                                 const SizedBox(width: 10),
                                 Text(context.tr('Entry date'),
-                                    style: AppText.caption.copyWith(color: c.textSecondary)),
+                                    style: AppText.caption
+                                        .copyWith(color: c.textSecondary)),
                                 const Spacer(),
                                 Text(formatDate(_date),
-                                    style: AppText.bodyStrong.copyWith(fontSize: 14)),
+                                    style: AppText.bodyStrong
+                                        .copyWith(fontSize: 14)),
                               ],
                             ),
                           ),
@@ -242,7 +264,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                         controller: _man,
                         hint: '0',
                         suffixText: 'मन',
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
                         textCapitalization: TextCapitalization.none,
                         inputFormatters: <TextInputFormatter>[
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -258,7 +281,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                         controller: _amount,
                         hint: '0',
                         prefix: '₹ ',
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
                         textCapitalization: TextCapitalization.none,
                         inputFormatters: <TextInputFormatter>[
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -275,8 +299,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                           context.tr('{rate} per मन', <String, String>{
                             'rate': inr(SettingsScope.of(context).ratePerMan),
                           }),
-                          style: AppText.caption
-                              .copyWith(color: c.textSecondary),
+                          style:
+                              AppText.caption.copyWith(color: c.textSecondary),
                         ),
                       ],
                     ],
@@ -329,7 +353,9 @@ class _EntryType extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: selected ? color : c.border, width: selected ? 1.6 : 1.2),
+            border: Border.all(
+                color: selected ? color : c.border,
+                width: selected ? 1.6 : 1.2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,7 +369,8 @@ class _EntryType extends StatelessWidget {
               const SizedBox(height: 2),
               Text(caption,
                   maxLines: 2,
-                  style: AppText.caption.copyWith(color: c.textSecondary, fontSize: 11)),
+                  style: AppText.caption
+                      .copyWith(color: c.textSecondary, fontSize: 11)),
             ],
           ),
         ),

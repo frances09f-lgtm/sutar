@@ -188,4 +188,10 @@ const Map<String, String> mr = <String, String>{
   'Total sold': 'एकूण विक्री',
   'English': 'इंग्रजी',
   'Marathi': 'मराठी',
+  'Add customer': 'ग्राहक जोडा',
+  'Time': 'वेळ',
+  'Transaction time': 'व्यवहाराची वेळ',
+  'Enter a 10 digit mobile number': '10 अंकी मोबाईल क्रमांक टाका',
+  'Mobile number must start with 6, 7, 8 or 9':
+      'मोबाईल क्रमांक 6, 7, 8 किंवा 9 ने सुरू व्हावा',
 };

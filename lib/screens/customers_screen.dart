@@ -18,10 +18,15 @@ import '../widgets/customer_tile.dart';
 import '../widgets/log_mark.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/summary_card.dart';
+import 'all_customers_screen.dart';
 import 'customer_form_screen.dart';
 import 'monthly_report_screen.dart';
 import 'quick_payment_sheet.dart';
 import 'settings_screen.dart';
+
+/// How many customers the home screen lists. The rest stay one tap away
+/// behind the chevron in the customers header.
+const int _homeCustomerLimit = 4;
 
 class CustomersScreen extends StatefulWidget {
   const CustomersScreen({super.key, required this.onOpenCustomer});
@@ -69,6 +74,15 @@ class _CustomersScreenState extends State<CustomersScreen> {
     super.dispose();
   }
 
+  void _openAllCustomers() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            AllCustomersScreen(onOpenCustomer: widget.onOpenCustomer),
+      ),
+    );
+  }
+
   Future<void> _addCustomer() async {
     final Customer? created = await Navigator.of(context).push<Customer>(
       MaterialPageRoute<Customer>(builder: (_) => const CustomerFormScreen()),
@@ -87,6 +101,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
     final AppPalette c = context.palette;
     final LedgerStore store = LedgerScope.of(context);
     final List<Customer> customers = store.customersPendingFirst(_query);
+    // Home shows the first four only; a search still shows every match.
+    final bool trimmed =
+        _query.isEmpty && customers.length > _homeCustomerLimit;
+    final List<Customer> shown =
+        trimmed ? customers.sublist(0, _homeCustomerLimit) : customers;
     final SettingsStore settings = SettingsScope.of(context);
     final PeriodRange range = settings.range;
     final String periodText = settings.periodLabelText;
@@ -178,19 +197,14 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   onChanged: (String value) => setState(() => _query = value),
                 ),
                 const SizedBox(height: 20),
-                SectionHeader(
+                _CustomersHeader(
                   title: _query.isEmpty
                       ? context.tr('All customers')
                       : context.tr('Search results'),
-                  trailing: Text(
-                    '${customers.length}',
-                    style: AppText.caption.copyWith(
-                      color: c.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  count: customers.length,
+                  onSeeAll: trimmed ? _openAllCustomers : null,
                 ),
-                if (customers.isEmpty)
+                if (shown.isEmpty)
                   EmptyState(
                     icon: Icons.person_search_outlined,
                     title: context.tr('No customer found'),
@@ -198,7 +212,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                         'Try a different name, or add the customer to your ledger.'),
                   )
                 else
-                  for (final Customer customer in customers)
+                  for (final Customer customer in shown)
                     CustomerTile(
                       customer: customer,
                       balance: store.balanceOf(customer.id),
@@ -207,7 +221,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                       received: store.receivedFor(customer.id),
                       onTap: () => _openCustomer(store, customer),
                     ),
-                if (customers.isNotEmpty) ...<Widget>[
+                if (shown.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 8),
                   _TodayFooter(store: store),
                 ],
@@ -539,6 +553,49 @@ class _Mini extends StatelessWidget {
                 style: AppText.money.copyWith(color: color, fontSize: 15)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The customers section header. When the home list is cut short, the count
+/// carries a chevron and the whole header opens the full customer list.
+class _CustomersHeader extends StatelessWidget {
+  const _CustomersHeader({
+    required this.title,
+    required this.count,
+    this.onSeeAll,
+  });
+
+  final String title;
+  final int count;
+  final VoidCallback? onSeeAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette c = context.palette;
+    return InkWell(
+      onTap: onSeeAll,
+      borderRadius: BorderRadius.circular(10),
+      child: SectionHeader(
+        title: title,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              '$count',
+              style: AppText.caption.copyWith(
+                color: c.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (onSeeAll != null) ...<Widget>[
+              const SizedBox(width: 2),
+              Icon(Icons.chevron_right_rounded,
+                  size: 18, color: c.textSecondary),
+            ],
+          ],
+        ),
       ),
     );
   }
