@@ -93,7 +93,7 @@ Cutting a release:
 
 3. The **Build APKs** run builds both flavours, prints each APK's package name
    and signing certificate, attaches both to a release named `SUTAR v1.0.12`,
-   and rewrites `feed/aditya/latest.json` so Aditya's app offers the update.
+   and rewrites both update feeds so each app offers the new version.
 
 Repo secrets the workflow needs (already set on the repo):
 `SUTAR_KEYSTORE_BASE64` (the keystore file, base64), `SUTAR_KEYSTORE_PASSWORD`,
