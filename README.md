@@ -102,12 +102,20 @@ keystore is missing, rather than shipping a debug-signed APK.
 
 ### Update feeds
 
-- SUTAR (the yard app) reads `https://sutar-apk.frances09f.workers.dev/latest.json`.
-  That Worker is deployed by hand in the Cloudflare dashboard, so the workflow
-  does not touch it yet.
-- SUTAR Aditya reads `feed/aditya/latest.json` in this repo. The release job
-  rewrites it (`version`, `notes`, `url`, `size`) on every tag, so Aditya's
-  in-app updater sees each new build without anyone editing the file.
+Both apps read a JSON file in this repo, so a tag refreshes both feeds and
+nobody edits them by hand.
+
+- SUTAR (the yard app) reads `feed/latest.json`.
+- SUTAR Aditya reads `feed/aditya/latest.json`.
+
+The release job rewrites both files (`version`, `notes`, `url`, `size`) on every
+tag. Each file points at that release's own APK, so one release never lands on
+the other phone. The updater needs `version` (higher than the installed one),
+`url` (the APK) and `size`; `notes` is what the popup shows.
+
+The old Cloudflare Worker at `sutar-apk.frances09f.workers.dev` still holds the
+1.0.10 files. Builds before 1.0.12 read it, so the first build on the new feed
+has to be installed by hand once; after that the app updates itself.
 
 ## Layout
 

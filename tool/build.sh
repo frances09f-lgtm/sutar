@@ -14,7 +14,7 @@ FLAVOUR="${1:-}"
 case "$FLAVOUR" in
   abhijeet)
     APK_NAME="SUTAR.apk"
-    FEED_URL="https://sutar-apk.frances09f.workers.dev/latest.json"
+    FEED_URL="https://raw.githubusercontent.com/frances09f-lgtm/sutar/main/feed/latest.json"
     ;;
   aditya)
     APK_NAME="SUTAR-Aditya.apk"

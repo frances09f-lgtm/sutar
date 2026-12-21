@@ -22,7 +22,7 @@ jobs:
         include:
           - flavour: abhijeet
             apk: SUTAR.apk
-            feed: https://sutar-apk.frances09f.workers.dev/latest.json
+            feed: https://raw.githubusercontent.com/frances09f-lgtm/sutar/main/feed/latest.json
           - flavour: aditya
             apk: SUTAR-Aditya.apk
             feed: https://raw.githubusercontent.com/frances09f-lgtm/sutar/main/feed/aditya/latest.json
@@ -107,37 +107,45 @@ jobs:
             - `SUTAR-Aditya.apk` - Aditya's build, `com.twwios.sutar.aditya`. Installs alongside the yard app and reads the same ledger.
           files: dist/*.apk
 
-      - name: Update Aditya's update feed
+      - name: Update the update feeds
         env:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          size=$(stat -c %s dist/SUTAR-Aditya.apk)
           version="${TAG#v}"
-          url="https://github.com/${{ github.repository }}/releases/download/${TAG}/SUTAR-Aditya.apk"
+          base="https://github.com/${{ github.repository }}/releases/download/${TAG}"
 
-          git clone --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" feed-repo
+          git clone "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" feed-repo
           cd feed-repo
 
-          VERSION="$version" SIZE="$size" URL="$url" TAG="$TAG" python3 - <<'PY'
+          VERSION="$version" BASE="$base" TAG="$TAG" \
+            SIZE_OWNER="$(stat -c %s dist/SUTAR.apk)" \
+            SIZE_ADITYA="$(stat -c %s dist/SUTAR-Aditya.apk)" \
+            python3 - <<'PY'
           import json, os
-          path = "feed/aditya/latest.json"
-          feed = json.load(open(path))
-          feed["version"] = os.environ["VERSION"]
-          feed["size"] = int(os.environ["SIZE"])
-          feed["url"] = os.environ["URL"]
-          feed["notes"] = "Built from " + os.environ["TAG"] + ". Installs over your last version and keeps the same ledger."
-          with open(path, "w") as f:
-              json.dump(feed, f, indent=2, ensure_ascii=False)
-              f.write("\n")
-          print(json.dumps(feed, indent=2, ensure_ascii=False))
+          feeds = [
+              ("feed/latest.json", "SUTAR.apk", int(os.environ["SIZE_OWNER"]),
+               "Installs over your last version. Your ledger comes back from the cloud on first run."),
+              ("feed/aditya/latest.json", "SUTAR-Aditya.apk", int(os.environ["SIZE_ADITYA"]),
+               "Installs over your last version and keeps the same ledger."),
+          ]
+          for path, apk, size, note in feeds:
+              feed = json.load(open(path))
+              feed["version"] = os.environ["VERSION"]
+              feed["size"] = size
+              feed["url"] = os.environ["BASE"] + "/" + apk
+              feed["notes"] = "Built from " + os.environ["TAG"] + ". " + note
+              with open(path, "w") as f:
+                  json.dump(feed, f, indent=2, ensure_ascii=False)
+                  f.write("\n")
+              print(path, json.dumps(feed, ensure_ascii=False))
           PY
 
-          git add feed/aditya/latest.json
+          git add feed/latest.json feed/aditya/latest.json
           if git diff --cached --quiet; then
-            echo "feed already current"
+            echo "feeds already current"
             exit 0
           fi
-          git -c user.name="SUTAR build" -c user.email="frances09f@gmail.com" commit -m "Aditya feed: $TAG"
+          git -c user.name="SUTAR build" -c user.email="frances09f@gmail.com" commit -m "Update feeds: $TAG"
           git pull --rebase origin main
           git push origin HEAD:main

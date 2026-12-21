@@ -39,7 +39,7 @@ class Updater {
   /// other phone. Set at build time with --dart-define=SUTAR_FEED_URL=...
   static const String feedUrl = String.fromEnvironment(
     'SUTAR_FEED_URL',
-    defaultValue: 'https://sutar-apk.frances09f.workers.dev/latest.json',
+    defaultValue: 'https://raw.githubusercontent.com/frances09f-lgtm/sutar/main/feed/latest.json',
   );
   static const Duration checkEvery = Duration(hours: 4);
   static const String _lastCheckKey = 'update_last_check';
