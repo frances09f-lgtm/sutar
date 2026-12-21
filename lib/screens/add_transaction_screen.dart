@@ -14,6 +14,7 @@ import '../widgets/app_field.dart';
 import '../widgets/common.dart';
 import '../widgets/primary_button.dart';
 import '../state/settings_scope.dart';
+import '../widgets/press_scale.dart';
 
 class AddTransactionScreen extends StatefulWidget {
   const AddTransactionScreen({super.key, required this.customerId});
@@ -409,7 +410,8 @@ class _TypeOption extends StatelessWidget {
     return Material(
       color: selected ? tint : c.surface,
       borderRadius: BorderRadius.circular(16),
-      child: InkWell(
+      child: PressScale(
+          child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
@@ -454,7 +456,7 @@ class _TypeOption extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }
@@ -483,7 +485,8 @@ class _DateField extends StatelessWidget {
         Material(
           color: c.surface,
           borderRadius: BorderRadius.circular(14),
-          child: InkWell(
+          child: PressScale(
+              child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,
             child: Container(
@@ -513,7 +516,7 @@ class _DateField extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+          )),
         ),
       ],
     );
@@ -544,7 +547,8 @@ class _TimeField extends StatelessWidget {
         Material(
           color: c.surface,
           borderRadius: BorderRadius.circular(14),
-          child: InkWell(
+          child: PressScale(
+              child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,
             child: Container(
@@ -571,7 +575,7 @@ class _TimeField extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+          )),
         ),
       ],
     );
