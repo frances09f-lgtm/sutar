@@ -1,7 +1,7 @@
 name: sutar
 description: "SUTAR - digital customer ledger for a timber yard."
 publish_to: 'none'
-version: 1.0.9+10
+version: 1.0.10+11
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
