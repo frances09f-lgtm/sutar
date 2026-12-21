@@ -8,6 +8,7 @@ import '../utils/formatters.dart';
 import '../widgets/common.dart';
 import '../widgets/customer_tile.dart';
 import '../widgets/summary_card.dart';
+import 'monthly_report_screen.dart';
 import '../state/settings_scope.dart';
 
 class SummaryScreen extends StatelessWidget {
@@ -108,6 +109,10 @@ class SummaryScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          // The month report used to sit on the home screen; it lives here
+          // now that home is down to the totals and four customers.
+          _ReportLink(month: DateTime.now()),
           const SizedBox(height: 24),
           SectionHeader(title: context.tr('Customer balances')),
           for (final Customer customer in customers)
@@ -143,6 +148,71 @@ class SummaryScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens the month report, the screen the home card's "View report" link
+/// used to open before that card moved off the home page.
+class _ReportLink extends StatelessWidget {
+  const _ReportLink({required this.month});
+
+  final DateTime month;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette c = context.palette;
+    return Material(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const MonthlyReportScreen()),
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: c.border, width: 1.2),
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: c.blueTint,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child:
+                    Icon(Icons.receipt_long_rounded, size: 19, color: c.blue),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(context.tr('Monthly report'),
+                        style: AppText.bodyStrong.copyWith(fontSize: 14.5)),
+                    const SizedBox(height: 3),
+                    Text(formatMonthYear(month),
+                        style:
+                            AppText.caption.copyWith(color: c.textSecondary)),
+                  ],
+                ),
+              ),
+              Text(
+                context.tr('View report'),
+                style: AppText.caption
+                    .copyWith(color: c.blue, fontWeight: FontWeight.w600),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 18, color: c.blue),
+            ],
+          ),
+        ),
       ),
     );
   }

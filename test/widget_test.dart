@@ -196,6 +196,44 @@ void main() {
     expect(find.text('Suresh'), findsOneWidget);
   });
 
+  testWidgets('home carries no search box and no month card',
+      (WidgetTester tester) async {
+    usePhoneSize(tester, height: 1000);
+    await tester.pumpWidget(const SutarApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search customer'), findsNothing);
+    expect(find.text('New customers'), findsNothing);
+    expect(find.text('Wood sold'), findsNothing);
+    expect(find.text('View report'), findsNothing);
+    expect(find.textContaining('entries yet today'), findsNothing);
+
+    // What stays: the totals, the add button, the list and its chevron.
+    expect(find.text('Total pending'), findsWidgets);
+    expect(find.text('ADD NEW CUSTOMER'), findsOneWidget);
+    expect(find.text('All customers'), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+  });
+
+  testWidgets('the month report opens from the Summary tab',
+      (WidgetTester tester) async {
+    usePhoneSize(tester, height: 1000);
+    await tester.pumpWidget(const SutarApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.pie_chart_outline_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('View report'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Monthly report'), findsOneWidget);
+    expect(find.text('Money received'), findsWidgets);
+  });
+
   testWidgets('typing the size fills the amount at the shop rate',
       (WidgetTester tester) async {
     usePhoneSize(tester, height: 1000);

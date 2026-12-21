@@ -299,6 +299,9 @@ void main() {
 
   testWidgets('monthly report', (WidgetTester tester) async {
     await pumpApp(tester);
+    // The month report moved to the Summary tab; home has no card for it.
+    await tester.tap(find.byIcon(Icons.pie_chart_outline_rounded));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('View report'));
     await tester.pumpAndSettle();
     await shot(tester, '18_monthly_report');
