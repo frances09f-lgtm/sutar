@@ -15,6 +15,10 @@ import '../state/settings_scope.dart';
 class CustomerFormScreen extends StatefulWidget {
   const CustomerFormScreen({super.key, this.customer});
 
+  /// A fixed clock for tests, so the entry date and time in the screenshots
+  /// never move. Null in the app, where the real clock is used.
+  static DateTime? debugNow;
+
   final Customer? customer;
 
   bool get isEditing => customer != null;
@@ -28,7 +32,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
   final TextEditingController _man = TextEditingController();
   final TextEditingController _amount = TextEditingController();
   TxType _firstType = TxType.pending;
-  DateTime _date = DateTime.now();
+  DateTime _date = CustomerFormScreen.debugNow ?? DateTime.now();
 
   /// True once he types an amount himself, so the shop rate stops filling it.
   bool _amountEdited = false;
@@ -51,7 +55,23 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       lastDate: DateTime(now.year + 1, now.month, now.day),
       helpText: context.tr('Entry date'),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) {
+      // Keep the time already chosen, so a new date never resets it.
+      setState(() => _date = DateTime(
+          picked.year, picked.month, picked.day, _date.hour, _date.minute));
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_date),
+      helpText: context.tr('Entry time'),
+    );
+    if (picked != null) {
+      setState(() => _date = DateTime(
+          _date.year, _date.month, _date.day, picked.hour, picked.minute));
+    }
   }
 
   late final TextEditingController _name =
@@ -168,14 +188,17 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                       controller: _phone,
                       hint: context.tr('10 digit mobile number'),
                       optional: true,
-                      keyboardType: TextInputType.phone,
+                      // Digits only, never more than ten: the field itself
+                      // refuses anything else, so a pasted number cannot
+                      // arrive longer or with letters in it.
+                      keyboardType: TextInputType.number,
                       textCapitalization: TextCapitalization.none,
                       inputFormatters: <TextInputFormatter>[
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
-                        LengthLimitingTextInputFormatter(12),
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(10),
                       ],
                       validator: (String? value) {
-                        final String digits = (value ?? '').replaceAll(' ', '');
+                        final String digits = (value ?? '').trim();
                         // The number is optional, but a typed one must be a
                         // real mobile number so calls and reminders work.
                         if (digits.isEmpty) return null;
@@ -228,35 +251,26 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      Material(
-                        color: c.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: _pickDate,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 14),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: c.border, width: 1.2),
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                Icon(Icons.calendar_today_rounded,
-                                    size: 17, color: c.textSecondary),
-                                const SizedBox(width: 10),
-                                Text(context.tr('Entry date'),
-                                    style: AppText.caption
-                                        .copyWith(color: c.textSecondary)),
-                                const Spacer(),
-                                Text(formatDate(_date),
-                                    style: AppText.bodyStrong
-                                        .copyWith(fontSize: 14)),
-                              ],
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: _EntryDateTimeField(
+                              label: context.tr('Entry date'),
+                              icon: Icons.calendar_today_rounded,
+                              value: formatDate(_date),
+                              onTap: _pickDate,
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _EntryDateTimeField(
+                              label: context.tr('Time'),
+                              icon: Icons.schedule_rounded,
+                              value: formatTime(_date),
+                              onTap: _pickTime,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       AppField(
@@ -319,6 +333,74 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A labelled date or time box, drawn the same way as the pair on the
+/// Add transaction screen so the two forms read alike.
+class _EntryDateTimeField extends StatelessWidget {
+  const _EntryDateTimeField({
+    required this.label,
+    required this.icon,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette c = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.caption.copyWith(
+            color: c.textPrimary,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Material(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: c.border, width: 1.2),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(icon, size: 17, color: c.textSecondary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.bodyStrong.copyWith(fontSize: 15),
+                    ),
+                  ),
+                  Icon(Icons.keyboard_arrow_down_rounded,
+                      color: c.textTertiary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

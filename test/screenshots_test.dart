@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sutar/app.dart';
 import 'package:sutar/screens/add_transaction_screen.dart';
+import 'package:sutar/screens/customer_form_screen.dart';
 import 'package:sutar/data/sutar_db.dart';
 import 'package:sutar/data/sync_service.dart';
 import 'package:sutar/state/ledger_store.dart';
@@ -26,9 +27,13 @@ void main() {
     L10n.set('en');
     // A fixed clock, so the entry time in the screenshots never moves.
     AddTransactionScreen.debugNow = DateTime(2026, 1, 15, 9, 5);
+    CustomerFormScreen.debugNow = DateTime(2026, 1, 15, 9, 5);
   });
 
-  tearDown(() => AddTransactionScreen.debugNow = null);
+  tearDown(() {
+    AddTransactionScreen.debugNow = null;
+    CustomerFormScreen.debugNow = null;
+  });
 
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);

@@ -71,10 +71,39 @@ void main() {
         findsOneWidget);
 
     // A mobile number with a space saves and leaves the form.
-    await tester.enterText(find.byType(TextFormField).at(1), '98765 43210');
+    await tester.enterText(find.byType(TextFormField).at(1), '9876543210');
     await tester.tap(find.text('SAVE CUSTOMER'));
     await tester.pumpAndSettle();
     expect(find.text('New customer'), findsNothing);
+  });
+
+  testWidgets('the phone field takes digits only, ten at most',
+      (WidgetTester tester) async {
+    usePhoneSize(tester);
+    await tester.pumpWidget(const SutarApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add customer'));
+    await tester.pumpAndSettle();
+
+    final Finder phone = find.byType(TextFormField).at(1);
+    final EditableText input = tester.widget<EditableText>(
+        find.descendant(of: phone, matching: find.byType(EditableText)));
+    expect(input.keyboardType, TextInputType.number);
+
+    // Letters, dashes and an over-long paste: only the first ten digits land.
+    await tester.enterText(phone, 'ab98cd76-543210999');
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(phone).controller!.text, '9876543210');
+
+    // What can still happen - a ten digit number with a bad prefix - is
+    // still caught by the validator.
+    await tester.enterText(find.byType(TextFormField).at(0), 'Kiran');
+    await tester.enterText(phone, '0123456789');
+    await tester.tap(find.text('SAVE CUSTOMER'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mobile number must start with 6, 7, 8 or 9'),
+        findsOneWidget);
   });
 
   testWidgets('the phone number stays optional', (WidgetTester tester) async {
@@ -88,6 +117,30 @@ void main() {
     await tester.tap(find.text('SAVE CUSTOMER'));
     await tester.pumpAndSettle();
     expect(find.text('New customer'), findsNothing);
+  });
+
+  testWidgets('the new customer form has the same date and time pair',
+      (WidgetTester tester) async {
+    usePhoneSize(tester);
+    await tester.pumpWidget(const SutarApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add customer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Entry date'), findsOneWidget);
+    expect(find.text('Time'), findsOneWidget);
+    final Finder timeBox =
+        find.textContaining(RegExp(r'^\d{1,2}:\d{2} (AM|PM)$'));
+    expect(timeBox, findsOneWidget);
+    final String filled = tester.widget<Text>(timeBox).data!;
+
+    // Confirming the date leaves the clock time as it was.
+    await tester.tap(find.textContaining(RegExp(r'^\d{1,2}/\d{2}/\d{4}$')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text(filled), findsOneWidget);
   });
 
   testWidgets('the transaction time sits beside the date and fills itself',
