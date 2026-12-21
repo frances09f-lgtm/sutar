@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sutar/app.dart';
+import 'package:sutar/screens/add_transaction_screen.dart';
 
 import 'test_fonts.dart';
 
@@ -27,6 +28,10 @@ Future<void> openRahul(WidgetTester tester) async {
 
 void main() {
   setUpAll(loadAppFonts);
+
+  // A fixed clock, so the entry time in these tests never moves.
+  setUp(() => AddTransactionScreen.debugNow = DateTime(2026, 1, 15, 9, 5));
+  tearDown(() => AddTransactionScreen.debugNow = null);
 
   testWidgets('the Add customer tab opens the new customer form',
       (WidgetTester tester) async {

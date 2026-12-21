@@ -20,6 +20,11 @@ class AddTransactionScreen extends StatefulWidget {
 
   final String customerId;
 
+  /// The clock a new entry starts on. Tests pin it so the entry time, and the
+  /// golden screenshots that show it, do not move with the wall clock.
+  @visibleForTesting
+  static DateTime? debugNow;
+
   @override
   State<AddTransactionScreen> createState() => _AddTransactionScreenState();
 }
@@ -28,7 +33,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   TxType _type = TxType.pending;
-  DateTime _date = DateTime.now();
+  DateTime _date = AddTransactionScreen.debugNow ?? DateTime.now();
 
   final TextEditingController _man = TextEditingController();
   final TextEditingController _total = TextEditingController();
@@ -492,11 +497,17 @@ class _DateField extends StatelessWidget {
                   Icon(Icons.calendar_today_rounded,
                       size: 17, color: c.textSecondary),
                   const SizedBox(width: 10),
-                  Text(
-                    formatDate(date),
-                    style: AppText.bodyStrong.copyWith(fontSize: 15),
+                  // The field shares its row with the time, so the value
+                  // takes what is left instead of overflowing on a narrow
+                  // phone.
+                  Expanded(
+                    child: Text(
+                      formatDate(date),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.bodyStrong.copyWith(fontSize: 15),
+                    ),
                   ),
-                  const Spacer(),
                   Icon(Icons.keyboard_arrow_down_rounded,
                       color: c.textTertiary),
                 ],
@@ -547,11 +558,14 @@ class _TimeField extends StatelessWidget {
                   Icon(Icons.schedule_rounded,
                       size: 17, color: c.textSecondary),
                   const SizedBox(width: 10),
-                  Text(
-                    formatTime(time),
-                    style: AppText.bodyStrong.copyWith(fontSize: 15),
+                  Expanded(
+                    child: Text(
+                      formatTime(time),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.bodyStrong.copyWith(fontSize: 15),
+                    ),
                   ),
-                  const Spacer(),
                   Icon(Icons.keyboard_arrow_down_rounded,
                       color: c.textTertiary),
                 ],
