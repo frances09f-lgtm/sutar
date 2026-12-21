@@ -7,6 +7,7 @@ import '../state/ledger_store.dart';
 import '../state/settings_scope.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/press_scale.dart';
 
 /// Popup used from the Pending tab: shows who the customer is and takes the
 /// full pending amount in one tap.
@@ -98,7 +99,8 @@ class QuickPaymentSheet extends StatelessWidget {
             child: Material(
               color: c.green,
               borderRadius: BorderRadius.circular(16),
-              child: InkWell(
+              child: PressScale(
+                  child: InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => _payFull(context),
                 child: Row(
@@ -114,7 +116,7 @@ class QuickPaymentSheet extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
+              )),
             ),
           ),
           const SizedBox(height: 4),
