@@ -14,6 +14,7 @@ import '../widgets/transaction_card.dart';
 import 'add_transaction_screen.dart';
 import 'customer_form_screen.dart';
 import '../state/settings_scope.dart';
+import '../widgets/press_scale.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
   const CustomerDetailsScreen({super.key, required this.customerId});
@@ -86,7 +87,8 @@ class CustomerDetailsScreen extends StatelessWidget {
 
     final double balance = store.balanceOf(customer.id);
     final List<LedgerTransaction> history = store.transactionsFor(customer.id);
-    final BalanceStatus status = statusForBalance(balance, hasEntries: history.isNotEmpty);
+    final BalanceStatus status =
+        statusForBalance(balance, hasEntries: history.isNotEmpty);
     final Map<String, double> running = store.runningBalances(customer.id);
 
     double woodValue = 0;
@@ -131,7 +133,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                   Material(
                     color: c.surfaceMuted,
                     borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
+                    child: PressScale(
+                        child: InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => _deleteCustomer(context, customer),
                       child: SizedBox(
@@ -140,13 +143,14 @@ class CustomerDetailsScreen extends StatelessWidget {
                         child: Icon(Icons.delete_outline_rounded,
                             size: 19, color: c.red),
                       ),
-                    ),
+                    )),
                   ),
                   const SizedBox(width: 8),
                   Material(
                     color: c.surfaceMuted,
                     borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
+                    child: PressScale(
+                        child: InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => _editCustomer(context, customer),
                       child: SizedBox(
@@ -155,7 +159,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                         child: Icon(Icons.edit_outlined,
                             size: 19, color: c.textPrimary),
                       ),
-                    ),
+                    )),
                   ),
                 ],
               ),
