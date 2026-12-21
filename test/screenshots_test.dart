@@ -334,8 +334,16 @@ void main() {
 
   testWidgets('settled customer row', (WidgetTester tester) async {
     await pumpApp(tester);
-    await tester.scrollUntilVisible(find.text('Suresh'), 200,
+    // Suresh owes nothing, so he sits past the four rows the home list keeps.
+    // The customers header opens the full list, which is where he shows.
+    await tester.scrollUntilVisible(find.text('All customers'), 200,
         scrollable: find.byType(Scrollable).first);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All customers'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Suresh'), 200,
+        scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     await shot(tester, '30_settled_row');
   });
