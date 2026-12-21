@@ -31,6 +31,13 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   String? _error;
 
   Future<void> _start() async {
+    // Android only installs an APK from an app the user has allowed to do it,
+    // and SUTAR cannot allow itself, so ask before spending the download.
+    if (!await Updater.canInstall()) {
+      if (!mounted) return;
+      await _askForInstallPermission();
+      return;
+    }
     setState(() {
       _downloading = true;
       _error = null;
@@ -49,7 +56,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       setState(() {
         _downloading = false;
         if (!opened)
-          _error = context.tr('Android could not open the installer.');
+          _error = context.tr(
+              'Android did not open the installer. Allow installs from SUTAR, then tap Update now again.');
       });
     } catch (error) {
       if (!mounted) return;
@@ -59,6 +67,42 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             'Download failed: {error}', <String, String>{'error': '$error'});
       });
     }
+  }
+
+  /// Android's "Install unknown apps" screen, opened for this app. The switch
+  /// on that screen is the user's to flip; nothing here can flip it for them.
+  Future<void> _askForInstallPermission() async {
+    final bool? open = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext permissionContext) => AlertDialog(
+        backgroundColor: context.palette.surface,
+        title: Text(context.tr('Allow installs from SUTAR')),
+        content: Text(
+          context.tr(
+              'Android will not let SUTAR install its own update until you allow it once. SUTAR cannot turn this on itself: open the next screen, switch on "Allow from this source", then come back and tap Update now.'),
+          style: AppText.caption.copyWith(color: context.palette.textSecondary),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(permissionContext).pop(false),
+            child: Text(context.tr('Not now')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(permissionContext).pop(true),
+            style: FilledButton.styleFrom(
+                backgroundColor: context.palette.blue,
+                foregroundColor: Colors.white),
+            child: Text(context.tr('Open settings')),
+          ),
+        ],
+      ),
+    );
+    if (open == true) await Updater.openInstallSettings();
+    if (!mounted) return;
+    setState(() {
+      _error = context.tr(
+          'Switch on "Allow from this source", then tap Update now again.');
+    });
   }
 
   @override
