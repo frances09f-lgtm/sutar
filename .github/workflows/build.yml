@@ -1,0 +1,102 @@
+name: Build APKs
+
+# Builds both SUTAR apps from one commit: the yard owner's build and Aditya's
+# build. Push a v* tag to attach both APKs to a GitHub release.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: ${{ matrix.flavour }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavour: abhijeet
+            apk: SUTAR.apk
+            feed: https://sutar-apk.frances09f.workers.dev/latest.json
+          - flavour: aditya
+            apk: SUTAR-Aditya.apk
+            feed: https://raw.githubusercontent.com/frances09f-lgtm/sutar/main/feed/aditya/latest.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: stable
+          cache: true
+
+      - name: Restore release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SUTAR_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SUTAR_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SUTAR_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::SUTAR_KEYSTORE_BASE64 is not set; this build will use the debug key"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/sutar-release.jks
+          cat > android/key.properties <<EOF
+          storeFile=$GITHUB_WORKSPACE/android/app/sutar-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEYSTORE_PASSWORD
+          EOF
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Test
+        run: flutter test
+
+      - name: Build
+        env:
+          SUTAR_SHOP_KEY: ${{ secrets.SUTAR_SHOP_KEY }}
+        run: |
+          tool/build.sh ${{ matrix.flavour }}
+          ls -l build/dist
+
+      - name: Check what was built
+        run: |
+          APK="build/dist/${{ matrix.apk }}"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|application-label:"
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "certificate (DN|SHA-256)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.apk }}
+          path: build/dist/${{ matrix.apk }}
+          retention-days: 14
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: SUTAR ${{ github.ref_name }}
+          body: |
+            Both SUTAR apps built from this commit.
+
+            - `SUTAR.apk` - the yard owner's build, `com.twwios.sutar`.
+            - `SUTAR-Aditya.apk` - Aditya's build, `com.twwios.sutar.aditya`. Installs alongside the yard app and reads the same ledger.
+          files: dist/*.apk

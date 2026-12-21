@@ -34,7 +34,13 @@ class Updater {
   Updater._();
 
   /// Public feed: a small JSON file next to the APK, readable without a token.
-  static const String feedUrl = 'https://sutar-apk.frances09f.workers.dev/latest.json';
+  /// Each build has its own feed: the yard owner's app reads latest.json,
+  /// Aditya's build reads its own file, so one release never lands on the
+  /// other phone. Set at build time with --dart-define=SUTAR_FEED_URL=...
+  static const String feedUrl = String.fromEnvironment(
+    'SUTAR_FEED_URL',
+    defaultValue: 'https://sutar-apk.frances09f.workers.dev/latest.json',
+  );
   static const Duration checkEvery = Duration(hours: 4);
   static const String _lastCheckKey = 'update_last_check';
 
