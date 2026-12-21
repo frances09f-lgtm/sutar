@@ -1,12 +1,16 @@
 name: Build APKs
 
 # Builds both SUTAR apps from one commit: the yard owner's build and Aditya's
-# build. Push a v* tag to attach both APKs to a GitHub release.
+# build. Push a v* tag to attach both APKs to a GitHub release and refresh
+# Aditya's update feed.
 on:
   workflow_dispatch:
   push:
     tags:
       - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -73,12 +77,14 @@ jobs:
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/aapt2" dump badging "$APK" | grep -E "^package:|application-label:"
           "$BT/apksigner" verify --print-certs "$APK" | grep -E "certificate (DN|SHA-256)"
+          echo "$APK is $(stat -c %s "$APK") bytes"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.apk }}
           path: build/dist/${{ matrix.apk }}
           retention-days: 14
+          if-no-files-found: error
 
   release:
     needs: build
@@ -100,3 +106,38 @@ jobs:
             - `SUTAR.apk` - the yard owner's build, `com.twwios.sutar`.
             - `SUTAR-Aditya.apk` - Aditya's build, `com.twwios.sutar.aditya`. Installs alongside the yard app and reads the same ledger.
           files: dist/*.apk
+
+      - name: Update Aditya's update feed
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          size=$(stat -c %s dist/SUTAR-Aditya.apk)
+          version="${TAG#v}"
+          url="https://github.com/${{ github.repository }}/releases/download/${TAG}/SUTAR-Aditya.apk"
+
+          git clone --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" feed-repo
+          cd feed-repo
+
+          VERSION="$version" SIZE="$size" URL="$url" TAG="$TAG" python3 - <<'PY'
+          import json, os
+          path = "feed/aditya/latest.json"
+          feed = json.load(open(path))
+          feed["version"] = os.environ["VERSION"]
+          feed["size"] = int(os.environ["SIZE"])
+          feed["url"] = os.environ["URL"]
+          feed["notes"] = "Built from " + os.environ["TAG"] + ". Installs over your last version and keeps the same ledger."
+          with open(path, "w") as f:
+              json.dump(feed, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          print(json.dumps(feed, indent=2, ensure_ascii=False))
+          PY
+
+          git add feed/aditya/latest.json
+          if git diff --cached --quiet; then
+            echo "feed already current"
+            exit 0
+          fi
+          git -c user.name="SUTAR build" -c user.email="frances09f@gmail.com" commit -m "Aditya feed: $TAG"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -76,16 +76,38 @@ updater compares; bump it for every release.
 
 ### From GitHub Actions
 
-`.github/workflows/build.yml` builds both flavours from the same commit and
-attaches both APKs to a release when a `v*` tag is pushed. It needs four repo
-secrets: `SUTAR_KEYSTORE_BASE64` (the keystore file, base64), `SUTAR_KEYSTORE_PASSWORD`,
-`SUTAR_KEY_ALIAS` (`sutar`) and `SUTAR_SHOP_KEY`.
+A `v*` tag builds both APKs on GitHub's runners and publishes them itself. No
+local toolchain needed.
+
+Cutting a release:
+
+1. Bump `version` in `pubspec.yaml` (for example `1.0.12+13`) and commit it to
+   `main`. The number after `+` is the Android `versionCode`; it must be bigger
+   than the last release or Android refuses the install.
+2. Tag that commit and push the tag:
+
+   ```bash
+   git tag v1.0.12
+   git push origin v1.0.12
+   ```
+
+3. The **Build APKs** run builds both flavours, prints each APK's package name
+   and signing certificate, attaches both to a release named `SUTAR v1.0.12`,
+   and rewrites `feed/aditya/latest.json` so Aditya's app offers the update.
+
+Repo secrets the workflow needs (already set on the repo):
+`SUTAR_KEYSTORE_BASE64` (the keystore file, base64), `SUTAR_KEYSTORE_PASSWORD`,
+`SUTAR_KEY_ALIAS` (`sutar`) and `SUTAR_SHOP_KEY`. The run fails loudly if the
+keystore is missing, rather than shipping a debug-signed APK.
 
 ### Update feeds
 
-- SUTAR reads `https://sutar-apk.frances09f.workers.dev/latest.json`.
-- SUTAR Aditya reads `feed/aditya/latest.json` in this repo, so edit that file
-  (`version`, `notes`, `url`, `size`) when Aditya's build gets a new release.
+- SUTAR (the yard app) reads `https://sutar-apk.frances09f.workers.dev/latest.json`.
+  That Worker is deployed by hand in the Cloudflare dashboard, so the workflow
+  does not touch it yet.
+- SUTAR Aditya reads `feed/aditya/latest.json` in this repo. The release job
+  rewrites it (`version`, `notes`, `url`, `size`) on every tag, so Aditya's
+  in-app updater sees each new build without anyone editing the file.
 
 ## Layout
 
