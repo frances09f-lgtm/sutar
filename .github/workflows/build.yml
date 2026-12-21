@@ -114,13 +114,15 @@ jobs:
           set -euo pipefail
           version="${TAG#v}"
           base="https://github.com/${{ github.repository }}/releases/download/${TAG}"
+          # Sizes must be read before the clone moves us out of the workspace.
+          size_owner=$(stat -c %s "$GITHUB_WORKSPACE/dist/SUTAR.apk")
+          size_aditya=$(stat -c %s "$GITHUB_WORKSPACE/dist/SUTAR-Aditya.apk")
 
           git clone "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" feed-repo
           cd feed-repo
 
           VERSION="$version" BASE="$base" TAG="$TAG" \
-            SIZE_OWNER="$(stat -c %s dist/SUTAR.apk)" \
-            SIZE_ADITYA="$(stat -c %s dist/SUTAR-Aditya.apk)" \
+            SIZE_OWNER="$size_owner" SIZE_ADITYA="$size_aditya" \
             python3 - <<'PY'
           import json, os
           feeds = [
