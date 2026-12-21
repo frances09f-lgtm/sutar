@@ -16,6 +16,7 @@ import '../data/reminders.dart';
 import '../utils/period.dart';
 import '../widgets/common.dart';
 import '../theme/app_theme.dart';
+import '../widgets/press_scale.dart';
 
 /// Shop-level settings. Kept deliberately short: a timber yard ledger, not an
 /// accounting package.
@@ -61,8 +62,8 @@ class SettingsScreen extends StatelessWidget {
   /// The shop's own price for one मन, which fills the amount in the forms.
   Future<void> _editRate(BuildContext context) async {
     final SettingsStore settings = SettingsScope.of(context);
-    final TextEditingController controller = TextEditingController(
-        text: plainAmount(settings.ratePerMan));
+    final TextEditingController controller =
+        TextEditingController(text: plainAmount(settings.ratePerMan));
     final String? typed = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -71,8 +72,7 @@ class SettingsScreen extends StatelessWidget {
         content: TextField(
           controller: controller,
           autofocus: true,
-          keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             prefixText: '₹ ',
             suffixText: context.tr('per मन'),
@@ -214,8 +214,8 @@ class SettingsScreen extends StatelessWidget {
     final SettingsStore settings = SettingsScope.of(context);
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime:
-          TimeOfDay(hour: settings.reminderHour, minute: settings.reminderMinute),
+      initialTime: TimeOfDay(
+          hour: settings.reminderHour, minute: settings.reminderMinute),
       helpText: context.tr('Reminder time'),
     );
     if (picked == null) return;
@@ -482,7 +482,8 @@ class SettingsScreen extends StatelessWidget {
                 Material(
                   color: c.surfaceMuted,
                   borderRadius: BorderRadius.circular(11),
-                  child: InkWell(
+                  child: PressScale(
+                      child: InkWell(
                     borderRadius: BorderRadius.circular(11),
                     onTap: () => Navigator.of(context).maybePop(),
                     child: SizedBox(
@@ -491,14 +492,14 @@ class SettingsScreen extends StatelessWidget {
                       child: Icon(Icons.arrow_back_rounded,
                           size: 19, color: c.textSecondary),
                     ),
-                  ),
+                  )),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: ScreenIntro(
                     title: context.tr('Settings'),
-                    subtitle:
-                        context.tr('Manage your timber yard and app preferences'),
+                    subtitle: context
+                        .tr('Manage your timber yard and app preferences'),
                   ),
                 ),
               ],
@@ -607,7 +608,8 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsRow(
                   icon: Icons.notifications_active_outlined,
                   title: context.tr('Daily reminders'),
-                  subtitle: context.tr('One alert a day while money is pending'),
+                  subtitle:
+                      context.tr('One alert a day while money is pending'),
                   value: settings.remindersOn
                       ? context.tr('On')
                       : context.tr('Off'),
@@ -616,7 +618,8 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsRow(
                   icon: Icons.timer_outlined,
                   title: context.tr('Remind after'),
-                  subtitle: context.tr('Days after the lot before alerts start'),
+                  subtitle:
+                      context.tr('Days after the lot before alerts start'),
                   value: context.tr('{days} days',
                       <String, String>{'days': '${settings.reminderDays}'}),
                   onTap: () => _pickReminderDays(context),
@@ -642,13 +645,7 @@ class SettingsScreen extends StatelessWidget {
                       context.tr('Download the newest build inside the app'),
                   onTap: () => _checkUpdates(context),
                 ),
-                _SettingsRow(
-                  icon: Icons.info_outline_rounded,
-                  title: context.tr('About SUTAR'),
-                  subtitle: context.tr('App version and information'),
-                  value: 'v1.0',
-                  onTap: () => _comingSoon(context, context.tr('About SUTAR')),
-                ),
+                const _VersionRow(),
               ],
             ),
           ],
@@ -690,6 +687,38 @@ class SettingsScreen extends StatelessWidget {
               .tr('{what} is not built yet', <String, String>{'what': what})),
         ),
       );
+  }
+}
+
+/// The build actually installed on this phone, read from the package, so it
+/// can never drift from the release it came from.
+class _VersionRow extends StatefulWidget {
+  const _VersionRow();
+
+  @override
+  State<_VersionRow> createState() => _VersionRowState();
+}
+
+class _VersionRowState extends State<_VersionRow> {
+  String _version = '';
+
+  @override
+  void initState() {
+    super.initState();
+    Updater.currentVersion().then((String value) {
+      if (mounted) setState(() => _version = value);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _SettingsRow(
+      icon: Icons.info_outline_rounded,
+      title: context.tr('About SUTAR'),
+      subtitle: context.tr('App version and information'),
+      value: _version.isEmpty ? null : 'v$_version',
+      onTap: () {},
+    );
   }
 }
 
@@ -736,7 +765,8 @@ class _SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette c = context.palette;
-    return InkWell(
+    return PressScale(
+        child: InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
@@ -791,7 +821,7 @@ class _SettingsRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -809,7 +839,8 @@ class _ChoiceRow extends StatelessWidget {
     return Material(
       color: selected ? c.blueTint : c.surfaceMuted,
       borderRadius: BorderRadius.circular(14),
-      child: InkWell(
+      child: PressScale(
+          child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
@@ -829,7 +860,7 @@ class _ChoiceRow extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }
